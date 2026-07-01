@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Kyle Payawal</title>
+<meta name="description" content="Kyle Payawal — Web Developer, Photographer, Videographer">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Instrument+Serif:ital@0;1&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="stage">
+
+  <div class="hint" id="hint">swipe or tap to flip</div>
+
+  <div class="card-scene">
+    <button class="card" id="card" aria-label="Kyle Payawal trading card, tap or swipe to flip" tabindex="0">
+      <div class="card-inner" id="cardInner">
+
+        <!-- FRONT FACE -->
+        <div class="card-face card-front">
+          <img src="assets/front.jpg" alt="" class="front-photo" id="frontPhoto" onerror="this.style.display='none'; document.getElementById('frontPlaceholder').style.display='flex';">
+          <div class="front-placeholder" id="frontPlaceholder">
+            <img class="front-photo" src="kyle.jpg" style="--front-photo-position: center 5%">
+          </div>
+        </div>
+
+        <!-- BACK FACE -->
+        <div class="card-face card-back">
+          <div class="back-frame">
+
+            <div class="back-header">
+              <div class="avatar">
+                <img src="assets/profile.jpg" alt="" id="avatarPhoto" onerror="this.style.display='none'; document.getElementById('avatarPlaceholder').style.display='flex';">
+                <div class="avatar-placeholder" id="avatarPlaceholder">KP</div>
+              </div>
+              <div class="handle-block">
+                <div class="handle-row">
+                  <span class="handle">@payawalkyle</span>
+                  <svg class="verified" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 1l2.6 2.3 3.4-.5 1 3.3 3.1 1.6-1 3.3 1.7 3-2.3 2.4.4 3.4-3.4.5-1.7 3-3.1-1.4-3.1 1.4-1.7-3-3.4-.5.4-3.4-2.3-2.4 1.7-3-1-3.3 3.1-1.6 1-3.3 3.4.5z"/><path fill="#0e0c0b" d="M9.5 12.8l1.8 1.8 3.5-4.3" stroke="#0e0c0b" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+                <span class="fullname">Kyle Payawal</span>
+                <span class="flag-row" aria-label="Philippines">CONCEPCION, TARLAC</span>
+              </div>
+            </div>
+
+            <div class="meta-row">
+              <span>ROLE: WEB DEVELOPER</span>
+              <span>SPECIALTY: WEB DEV</span>
+            </div>
+
+            <p class="bio">
+              I've spent more nights debugging code than I'd like to admit, and just as many chasing golden hour for a shoot. I build web apps, I shoot weddings, I fly drones, I fix things that probably shouldn't still work. Ask me to pick one and I genuinely can't.
+            </p>
+            <p class="bio">
+             This card exists because a business card felt like it was lying about who I am. So here's the honest version: a developer who edits video for fun, a photographer who reads about software architecture for fun, Scan the links below and see for yourself.
+            </p>
+
+            <div class="pull-quote">
+              I build it, shoot it, edit it, fly it, fix it&nbsp;&mdash;
+              then make a matcha while it renders.
+            </div>
+
+            <div class="stat-row">
+              <div class="stat">
+                <span class="stat-num">3+</span>
+                <span class="stat-label">YEARS<br>EXPERIENCE</span>
+              </div>
+              <div class="stat">
+                <span class="stat-num">50+</span>
+                <span class="stat-label">PROJECTS<br>COMPLETED</span>
+              </div>
+              <div class="stat">
+                <span class="stat-num">WD</span>
+                <span class="stat-label">WEB DEV<br>SPECIALTY</span>
+              </div>
+            </div>
+
+            <div class="services">
+              <span class="services-label">SERVICES OFFERED</span>
+              <div class="service-pills">
+                <span class="pill">Web Development</span>
+                <span class="pill">Photography</span>
+                <span class="pill">Videography</span>
+                <span class="pill">UI / UX Design</span>
+              </div>
+            </div>
+
+            <div class="links-row">
+              <a href="https://kylepayawal.studio" target="_blank" rel="noopener" class="link-chip" onclick="event.stopPropagation()">kylepayawal.studio</a>
+              <a href="https://payawalkyle.vercel.app" target="_blank" rel="noopener" class="link-chip" onclick="event.stopPropagation()">payawalkyle.vercel.app</a>
+            </div>
+
+            <div class="contact-row">
+              <a href="mailto:payawalkyle@gmail.com" onclick="event.stopPropagation()">payawalkyle@gmail.com</a>
+              <span class="dot">·</span>
+              <a href="https://linkedin.com/in/kylepayawal" target="_blank" rel="noopener" onclick="event.stopPropagation()">linkedin.com/kylepayawal</a>
+              <span class="dot">·</span>
+              <a href="https://instagram.com/payawalkyle" target="_blank" rel="noopener" onclick="event.stopPropagation()">instagram.com/payawalkyle</a>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </button>
+  </div>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

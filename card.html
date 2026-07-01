@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kyle Payawal — Trading Card</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Orbitron:wght@700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --violet: #7c3aed;
+    --violet-light: #a78bfa;
+    --violet-glow: rgba(139,92,246,0.5);
+    --gold: #f59e0b;
+    --gold-glow: rgba(245,158,11,0.5);
+    --bg: #07050f;
+    --card-w: 360px;
+    --card-h: 560px;
+  }
+
+  body {
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Inter', sans-serif;
+    gap: 20px;
+    padding: 40px 16px;
+    overflow-x: hidden;
+  }
+
+  /* ── Ambient glow behind card ── */
+  .ambient {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background:
+      radial-gradient(ellipse 50% 50% at 50% 50%, rgba(124,58,237,0.12) 0%, transparent 70%);
+  }
+
+  /* ── Scene / 3D wrapper ── */
+  .scene {
+    perspective: 900px;
+    z-index: 1;
+  }
+
+  .card {
+    width: var(--card-w);
+    height: var(--card-h);
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.08s ease-out;
+    will-change: transform;
+    cursor: crosshair;
+  }
+
+  .card-face {
+    position: absolute;
+    inset: 0;
+    border-radius: 20px;
+    overflow: hidden;
+    backface-visibility: hidden;
+    box-shadow:
+      0 0 0 1.5px rgba(255,255,255,0.12),
+      0 0 60px rgba(124,58,237,0.35),
+      0 30px 80px rgba(0,0,0,0.85);
+  }
+
+  /* ── Layered backgrounds ── */
+  .layer-base {
+    position: absolute; inset: 0;
+    background: linear-gradient(155deg,
+      #0b0719 0%, #120b2e 25%, #091829 55%, #0b0719 100%);
+    z-index: 0;
+  }
+
+  .layer-grid {
+    position: absolute; inset: 0; z-index: 1;
+    background-image:
+      linear-gradient(rgba(124,58,237,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,58,237,0.06) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+
+  .layer-holo {
+    position: absolute; inset: 0; z-index: 2;
+    background: linear-gradient(
+      108deg,
+      transparent 15%,
+      rgba(255,80,220,0.07) 28%,
+      rgba(80,200,255,0.07) 40%,
+      rgba(80,255,180,0.07) 52%,
+      rgba(255,220,80,0.07) 64%,
+      transparent 76%
+    );
+    animation: holo-shift 5s ease-in-out infinite alternate;
+    mix-blend-mode: screen;
+  }
+
+  @keyframes holo-shift {
+    0%   { opacity: 0.5; transform: skewX(-4deg) translateX(-12px); }
+    100% { opacity: 1;   transform: skewX(4deg)  translateX(12px); }
+  }
+
+  .layer-scan {
+    position: absolute; left: 0; right: 0; z-index: 3;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--violet-light), transparent);
+    animation: scan 5s linear infinite;
+    opacity: 0;
+  }
+
+  @keyframes scan {
+    0%   { top: -2px; opacity: 0; }
+    4%   { opacity: 0.7; }
+    96%  { opacity: 0.7; }
+    100% { top: 100%; opacity: 0; }
+  }
+
+  /* ── Content ── */
+  .content {
+    position: relative; z-index: 10;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 18px 18px 16px;
+    gap: 10px;
+  }
+
+  /* Top bar */
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .rarity {
+    font-family: 'Orbitron', monospace;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #f59e0b 0%, #ef4444 50%, #8b5cf6 100%);
+    color: #fff;
+    animation: rarity-pulse 2.5s ease-in-out infinite;
+  }
+
+  @keyframes rarity-pulse {
+    0%, 100% { box-shadow: 0 0 10px rgba(245,158,11,0.5); }
+    50%       { box-shadow: 0 0 22px rgba(245,158,11,0.9), 0 0 44px rgba(239,68,68,0.4); }
+  }
+
+  .card-id {
+    font-family: 'Orbitron', monospace;
+    font-size: 9px;
+    color: rgba(255,255,255,0.3);
+    letter-spacing: 1px;
+  }
+
+  /* Avatar */
+  .avatar-zone {
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    height: 148px;
+    border: 1px solid rgba(124,58,237,0.45);
+    flex-shrink: 0;
+  }
+
+  .avatar-bg {
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, #1a1040 0%, #0e2340 50%, #1a0933 100%);
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .avatar-glyph {
+    font-size: 80px;
+    animation: float 3.5s ease-in-out infinite;
+    filter: drop-shadow(0 0 24px rgba(124,58,237,0.9)) drop-shadow(0 0 8px rgba(245,158,11,0.5));
+    user-select: none;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0px) rotate(-2deg); }
+    50%       { transform: translateY(-8px) rotate(2deg); }
+  }
+
+  /* Corner brackets */
+  .corner { position: absolute; width: 14px; height: 14px; border-color: rgba(124,58,237,0.7); border-style: solid; }
+  .c-tl { top: 7px; left: 7px; border-width: 2px 0 0 2px; }
+  .c-tr { top: 7px; right: 7px; border-width: 2px 2px 0 0; }
+  .c-bl { bottom: 7px; left: 7px; border-width: 0 0 2px 2px; }
+  .c-br { bottom: 7px; right: 7px; border-width: 0 2px 2px 0; }
+
+  .class-tag {
+    position: absolute; bottom: 9px; right: 9px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 9.5px; font-weight: 700;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--violet-light);
+    background: rgba(0,0,0,0.65);
+    border: 1px solid rgba(124,58,237,0.5);
+    padding: 2px 9px;
+    border-radius: 4px;
+  }
+
+  /* Name block */
+  .name-block { text-align: center; line-height: 1; }
+
+  .name {
+    font-family: 'Orbitron', monospace;
+    font-size: 20px; font-weight: 900;
+    color: #fff;
+    letter-spacing: 0.5px;
+    text-shadow:
+      0 0 18px var(--violet-glow),
+      0 0 40px rgba(124,58,237,0.3);
+  }
+
+  .title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 10.5px; font-weight: 600;
+    color: rgba(167,139,250,0.75);
+    letter-spacing: 3.5px; text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  /* Divider */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(124,58,237,0.4), rgba(245,158,11,0.3), rgba(124,58,237,0.4), transparent);
+  }
+
+  /* Stat grid */
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+
+  .stat {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(124,58,237,0.2);
+    border-radius: 10px;
+    padding: 7px 4px 6px;
+    text-align: center;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(124,58,237,0.5), transparent);
+  }
+
+  .stat:hover {
+    background: rgba(124,58,237,0.12);
+    border-color: rgba(167,139,250,0.5);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(124,58,237,0.2);
+  }
+
+  .stat-ico  { font-size: 14px; margin-bottom: 2px; }
+  .stat-val  { font-family: 'Orbitron', monospace; font-size: 13px; font-weight: 700; color: #fff; }
+  .stat-lbl  { font-family: 'Rajdhani', sans-serif; font-size: 8px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: rgba(167,139,250,0.65); margin-top: 2px; }
+
+  /* XP bar */
+  .xp-wrap { display: flex; flex-direction: column; gap: 4px; }
+
+  .xp-row {
+    display: flex; justify-content: space-between; align-items: center;
+  }
+
+  .xp-lbl {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 9px; font-weight: 700;
+    color: rgba(167,139,250,0.75); letter-spacing: 2px; text-transform: uppercase;
+  }
+
+  .xp-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 9px; color: var(--gold);
+  }
+
+  .xp-track {
+    height: 7px;
+    background: rgba(255,255,255,0.07);
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid rgba(124,58,237,0.2);
+  }
+
+  .xp-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, #7c3aed, #a78bfa 60%, #f59e0b);
+    box-shadow: 0 0 10px rgba(167,139,250,0.6);
+    animation: fill-bar 1.8s cubic-bezier(0.23,1,0.32,1) 0.6s forwards;
+  }
+
+  @keyframes fill-bar { to { width: 78%; } }
+
+  /* Skills chips */
+  .skills { display: flex; flex-wrap: wrap; gap: 5px; }
+
+  .chip {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 9px; font-weight: 700;
+    letter-spacing: 0.8px; text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 5px;
+    border: 1px solid rgba(124,58,237,0.3);
+    color: rgba(200,185,255,0.85);
+    background: rgba(124,58,237,0.08);
+    transition: all 0.2s;
+    cursor: default;
+  }
+
+  .chip:hover {
+    background: rgba(124,58,237,0.28);
+    border-color: rgba(167,139,250,0.7);
+    color: #fff;
+    box-shadow: 0 0 8px rgba(124,58,237,0.3);
+  }
+
+  /* Quest */
+  .quest {
+    background: rgba(245,158,11,0.07);
+    border: 1px solid rgba(245,158,11,0.28);
+    border-radius: 10px;
+    padding: 8px 12px;
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  .quest-ico { font-size: 16px; flex-shrink: 0; }
+
+  .quest-ql {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 8px; font-weight: 700;
+    color: rgba(245,158,11,0.7); letter-spacing: 2px; text-transform: uppercase;
+  }
+
+  .quest-qv {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 12px; font-weight: 600;
+    color: rgba(255,215,130,0.9); margin-top: 2px;
+  }
+
+  /* ── Hint ── */
+  .hint {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 10.5px; font-weight: 600;
+    letter-spacing: 2px; text-transform: uppercase;
+    color: rgba(167,139,250,0.4);
+    z-index: 1;
+    animation: blink 2.5s ease-in-out infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 0.4; }
+    50%       { opacity: 0.9; }
+  }
+
+  /* ── Particles ── */
+  #sparks {
+    position: absolute; inset: 0; pointer-events: none; z-index: 4;
+  }
+
+  .spark {
+    position: absolute;
+    border-radius: 50%;
+    animation: twinkle var(--d) ease-in-out var(--del) infinite;
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0; transform: scale(0.3); }
+    50%       { opacity: 1; transform: scale(1); }
+  }
+</style>
+</head>
+<body>
+
+<div class="ambient"></div>
+
+<div class="scene" id="scene">
+  <div class="card" id="card">
+    <div class="card-face">
+      <div class="layer-base"></div>
+      <div class="layer-grid"></div>
+      <div class="layer-holo"></div>
+      <div class="layer-scan"></div>
+      <div id="sparks"></div>
+
+      <div class="content">
+        <!-- Top bar -->
+        <div class="top-bar">
+          <div class="rarity">✦ Mythic</div>
+          <div class="card-id">#001 / ∞</div>
+        </div>
+
+        <!-- Avatar -->
+        <div class="avatar-zone">
+          <div class="avatar-bg">
+            <div class="avatar-glyph">⚡</div>
+          </div>
+          <div class="corner c-tl"></div>
+          <div class="corner c-tr"></div>
+          <div class="corner c-bl"></div>
+          <div class="corner c-br"></div>
+          <div class="class-tag">Creator + Developer</div>
+        </div>
+
+        <!-- Name -->
+        <div class="name-block">
+          <div class="name">KYLE PAYAWAL</div>
+          <div class="title">Full-Stack · Visual · Builder</div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Stats -->
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-ico">💻</div>
+            <div class="stat-val">8+</div>
+            <div class="stat-lbl">Frameworks</div>
+          </div>
+          <div class="stat">
+            <div class="stat-ico">📷</div>
+            <div class="stat-val">A7 IV</div>
+            <div class="stat-lbl">Camera</div>
+          </div>
+          <div class="stat">
+            <div class="stat-ico">🚀</div>
+            <div class="stat-val">AWS</div>
+            <div class="stat-lbl">Deploy</div>
+          </div>
+        </div>
+
+        <!-- XP -->
+        <div class="xp-wrap">
+          <div class="xp-row">
+            <span class="xp-lbl">⚡ XP Level</span>
+            <span class="xp-num">LVL 78 → 79</span>
+          </div>
+          <div class="xp-track">
+            <div class="xp-fill"></div>
+          </div>
+        </div>
+
+        <!-- Skills -->
+        <div class="skills">
+          <span class="chip">React</span>
+          <span class="chip">Vue</span>
+          <span class="chip">Angular</span>
+          <span class="chip">Node</span>
+          <span class="chip">Supabase</span>
+          <span class="chip">MongoDB</span>
+          <span class="chip">AWS EC2</span>
+          <span class="chip">DO</span>
+          <span class="chip">DJI Mini 3</span>
+          <span class="chip">Sony A7IV</span>
+        </div>
+
+        <!-- Quest -->
+        <div class="quest">
+          <div class="quest-ico">🗺️</div>
+          <div>
+            <div class="quest-ql">Active Quest</div>
+            <div class="quest-qv">Leveling Up Skills — No End In Sight ∞</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="hint">↕ Move mouse over card to tilt</div>
+
+<script>
+  // ── Particles ──
+  const sparks = document.getElementById('sparks');
+  const colors = ['#a78bfa','#60d9fa','#f59e0b','#f472b6','#a3e635'];
+  for (let i = 0; i < 18; i++) {
+    const s = document.createElement('div');
+    s.className = 'spark';
+    const size = 2 + Math.random() * 3;
+    s.style.cssText = `
+      width:${size}px; height:${size}px;
+      left:${Math.random()*100}%;
+      top:${Math.random()*100}%;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      --d:${2+Math.random()*3}s;
+      --del:${Math.random()*4}s;
+    `;
+    sparks.appendChild(s);
+  }
+
+  // ── 3D tilt ──
+  const scene = document.getElementById('scene');
+  const card  = document.getElementById('card');
+  const holo  = document.querySelector('.layer-holo');
+
+  function applyTilt(nx, ny) {
+    // nx, ny in [-1, 1]
+    const rx = -ny * 20;
+    const ry =  nx * 20;
+    card.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+    holo.style.opacity = 0.5 + Math.abs(nx) * 0.5;
+  }
+
+  function resetTilt() {
+    card.style.transform = 'rotateX(0deg) rotateY(0deg)';
+    card.style.transition = 'transform 0.6s ease-out';
+    holo.style.opacity = 0.6;
+    setTimeout(() => { card.style.transition = 'transform 0.08s ease-out'; }, 650);
+  }
+
+  scene.addEventListener('mousemove', e => {
+    const r = scene.getBoundingClientRect();
+    const nx = ((e.clientX - r.left) / r.width)  * 2 - 1;
+    const ny = ((e.clientY - r.top)  / r.height) * 2 - 1;
+    applyTilt(nx, ny);
+  });
+
+  scene.addEventListener('mouseleave', resetTilt);
+
+  scene.addEventListener('touchmove', e => {
+    e.preventDefault();
+    const t = e.touches[0];
+    const r = scene.getBoundingClientRect();
+    const nx = ((t.clientX - r.left) / r.width)  * 2 - 1;
+    const ny = ((t.clientY - r.top)  / r.height) * 2 - 1;
+    applyTilt(nx, ny);
+  }, { passive: false });
+
+  scene.addEventListener('touchend', resetTilt);
+</script>
+</body>
+</html>
